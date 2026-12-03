@@ -7,31 +7,30 @@ import streamlit as st
 from components.charts import daily_units_chart, top_skus_chart
 from data.loaders import load_sales
 
-DATA = Path(__file__).resolve().parents[2] / "data" / "sales_daily.csv"
+DATA = Path(__file__).parent / "sales_daily.csv"
 
 st.set_page_config(page_title="Sales Explorer", layout="wide")
 st.title("Sales Explorer")
 
-df = load_sales(DATA)
+sales = load_sales(DATA)
+region_options = sorted(sales["region"].unique())
+category_options = sorted(sales["category"].unique())
 
 with st.sidebar:
     regions = st.multiselect(
         "Region",
-        sorted(df["region"].unique()),
-        placeholder="All regions",
+        region_options,
+        default=region_options,
         key="sales_region_filter",
     )
-    if regions:
-        df = df[df["region"].isin(regions)]
-
     categories = st.multiselect(
         "Category",
-        sorted(df["category"].unique()),
-        placeholder="All categories",
+        category_options,
+        default=category_options,
         key="sales_category_filter",
     )
-    if categories:
-        df = df[df["category"].isin(categories)]
+
+df = sales[sales["region"].isin(regions) & sales["category"].isin(categories)]
 if df.empty:
     st.warning("No sales match the selected filters.")
     st.stop()
