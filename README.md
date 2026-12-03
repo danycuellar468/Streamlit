@@ -1,5 +1,17 @@
-1. En app.py, decidimos que cuando un filtro se quedara vacío se mostraran todos los datos. Lo hicimos así porque nos parecía más práctico para el usuario, ya que podía quitar un filtro sin tener que volver a seleccionar todas las opciones. Sin embargo, al comparar nuestro código con la versión de referencia, vimos que esta maneja la situación de otra manera: si se quitan todas las opciones de un filtro, aparece un aviso y se detiene la ejecución. Creemos que sí deberíamos ajustar esta parte para cumplir con lo que pedía la actividad.
+# Sales Explorer · Actividad 2
 
-2. En loaders.py, nos enfocamos principalmente en corregir los formatos de los datos y eliminar las filas que tuvieran información esencial inválida. Decidimos dejar los ingresos tal como aparecían en el archivo CSV, sin volver a calcularlos. Al revisar la versión de referencia, encontramos que también elimina los registros duplicados y aquellos que tienen unidades negativas, además de calcular nuevamente el ingreso multiplicando las unidades por el precio unitario. Sin embargo, al revisar nuestro archivo, comprobamos que no había registros duplicados ni unidades negativas y que los ingresos ya estaban calculados correctamente. Por eso, aunque nuestro código tiene algunas diferencias, los resultados terminan siendo los mismos.
+`app.py` conecta los filtros, indicadores y gráficas. `data/loaders.py` carga y limpia el CSV, y `components/charts.py` devuelve las figuras de Plotly. El archivo `sales_daily.csv` se encuentra junto a `app.py`.
 
-3. En charts.py, comparamos las gráficas de nuestra versión con las de referencia y vimos que ambas muestran la misma información. Por esta razón, consideramos que nuestra implementación cumple con lo solicitado y no sería necesario hacer cambios en esta parte.
+## Ejecutar la app
+
+```bash
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
+```
+
+## Comparación con `session1/activity2_solution`
+
+1. La solución del kit busca el CSV en la carpeta `data/` de la raíz del kit. En este repositorio, el CSV está junto a `app.py`, así que calculamos la ruta a partir de ese archivo. Esto permite que Streamlit Community Cloud encuentre los datos con los archivos del repositorio.
+2. La solución de referencia recalcula los ingresos multiplicando las unidades por el precio unitario. Conservamos el campo `revenue` del CSV para reportar los importes registrados en el conjunto de datos. Adoptamos la eliminación de duplicados y de filas con unidades negativas. La limpieza también normaliza los campos y descarta las filas con datos esenciales inválidos.
+
+Ambos filtros comienzan con todas las opciones marcadas para mostrar el total al abrir la app. Si se borran las opciones de un filtro o la combinación deja cero filas, aparece un aviso y se detiene la ejecución antes de calcular indicadores o gráficas.
