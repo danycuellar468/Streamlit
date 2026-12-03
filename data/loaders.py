@@ -7,7 +7,7 @@ import streamlit as st
 
 
 def clean_sales(df: pd.DataFrame) -> pd.DataFrame:
-    """Standardize sales fields and remove rows missing essential values."""
+    """Standardize sales fields and remove invalid rows and duplicates."""
     text_columns = ["sku", "category", "region"]
     numeric_columns = ["units", "revenue"]
     required_columns = ["date", *text_columns, *numeric_columns]
@@ -27,7 +27,9 @@ def clean_sales(df: pd.DataFrame) -> pd.DataFrame:
     for column in numeric_columns:
         sales[column] = pd.to_numeric(sales[column], errors="coerce")
 
-    return sales.dropna(subset=required_columns).reset_index(drop=True)
+    sales = sales.dropna(subset=required_columns)
+    sales = sales[sales["units"] >= 0]
+    return sales.drop_duplicates().reset_index(drop=True)
 
 
 @st.cache_data
